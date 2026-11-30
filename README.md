@@ -12,6 +12,10 @@ Teachers set their hours, lessons and prices once, then share one link (Instagra
 
 Prototype limits: one demo teacher, data stays in the browser (localStorage), card payments and subscription billing are simulated, no emails are sent.
 
+## Preview
+
+Netlify builds a free Deploy Preview for this pull request at https://deploy-preview-1--ovila-prototype.netlify.app. Production deploys from `main` use Netlify credits, so the prototype is shared from the preview until it is ready to go live.
+
 ## Tech
 
 Expo SDK 57 with Expo Router and React Native Web, so the same code can ship to the web now and to iOS and Android later.
