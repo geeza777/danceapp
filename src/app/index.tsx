@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { Text, useWindowDimensions, View } from 'react-native';
 
-import { Avatar, Body, Button, Card, Display, Eyebrow, H2, H3, Row, Screen, Small } from '@/components/ui';
+import { Avatar, Body, Button, Card, Display, Eyebrow, glassAttr, H2, H3, Row, Screen, Small } from '@/components/ui';
 import { duration, money } from '@/lib/format';
 import { PLANS, TRIAL_DAYS } from '@/lib/plans';
 import { useStore } from '@/lib/store';
-import { BRAND, C, F, R } from '@/lib/theme';
+import { BRAND, C, F, R, shadow } from '@/lib/theme';
 
 export default function Landing() {
   const { width } = useWindowDimensions();
@@ -15,8 +15,8 @@ export default function Landing() {
 
   return (
     <Screen max={1120}>
-      <View style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: C.paper, borderRadius: R.pill, paddingLeft: 20, paddingRight: 6, paddingVertical: 6, borderWidth: 1, borderColor: C.line, marginBottom: wide ? 72 : 40 }}>
-        <Text style={{ fontFamily: F.display, fontSize: 20, color: C.ink }}>{BRAND.name}</Text>
+      <View {...glassAttr('base')} style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: C.glass, borderRadius: R.pill, paddingLeft: 20, paddingRight: 6, paddingVertical: 6, borderWidth: 1, borderColor: C.glassEdge, boxShadow: shadow.glass, overflow: 'hidden', marginBottom: wide ? 72 : 44 }}>
+        <Text style={{ fontFamily: F.bold, fontSize: 20, letterSpacing: -0.8, color: C.ink }}>{BRAND.name}</Text>
         <Text style={{ fontFamily: F.medium, fontSize: 12, color: C.muted }}>Prototype</Text>
         <Button small label="Teacher app" onPress={() => router.push('/teacher')} />
       </View>
@@ -24,10 +24,7 @@ export default function Landing() {
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 40, alignItems: wide ? 'center' : 'stretch' }}>
         <View style={{ flex: wide ? 1.1 : undefined, gap: 22 }}>
           <Eyebrow>For dance teachers in London</Eyebrow>
-          <Display size={wide ? 64 : 42}>
-            Your lessons,{'\n'}booked and paid.{'\n'}
-            <Text style={{ fontFamily: F.displayItalic, color: C.accent }}>One link.</Text>
-          </Display>
+          <Display size={wide ? 66 : 44}>Your lessons,{'\n'}booked and paid.</Display>
           <Body style={{ fontSize: 17, lineHeight: 27, maxWidth: 480 }}>
             Set your hours, lessons and prices once. Put one link in your Instagram bio. Students pick a time, choose cash, transfer or card, and it lands in
             your diary. No more WhatsApp back-and-forth, and no losing track of who has paid.
@@ -38,7 +35,19 @@ export default function Landing() {
           </Row>
         </View>
 
-        <View style={{ flex: wide ? 0.9 : undefined, alignItems: 'center' }}>
+        <View style={{ flex: wide ? 0.9 : undefined, alignItems: 'center', paddingTop: 28, paddingBottom: 12 }}>
+          <View
+            {...glassAttr('base')}
+            style={{ position: 'absolute', top: 0, right: wide ? -6 : 4, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.62)', borderRadius: 22, paddingVertical: 10, paddingLeft: 10, paddingRight: 16, borderWidth: 1, borderColor: C.glassEdge, boxShadow: shadow.glass, overflow: 'hidden', transform: wide ? [{ rotate: '3deg' }] : [] }}
+          >
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: C.onInk, fontFamily: F.bold, fontSize: 14 }}>✓</Text>
+            </View>
+            <View>
+              <Text style={{ fontFamily: F.semibold, fontSize: 13, color: C.ink }}>Paid in cash, £65</Text>
+              <Small style={{ fontSize: 12, lineHeight: 16 }}>Private lesson · just now</Small>
+            </View>
+          </View>
           <Card style={{ width: '100%', maxWidth: 380, transform: wide ? [{ rotate: '-2deg' }] : [] }} delay={120}>
             <Row>
               <Avatar name={state.teacher.name} size={48} />
@@ -56,11 +65,11 @@ export default function Landing() {
                     <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 14 }}>{l.name}</Text>
                     <Small>{duration(l.durationMins)}</Small>
                   </View>
-                  <Text style={{ fontFamily: F.display, color: C.ink, fontSize: 18 }}>{money(l.price)}</Text>
+                  <Text style={{ fontFamily: F.bold, color: C.ink, fontSize: 18, letterSpacing: -0.4 }}>{money(l.price)}</Text>
                 </View>
               ))}
-            <View style={{ backgroundColor: C.ink, borderRadius: R.pill, paddingVertical: 12, alignItems: 'center' }}>
-              <Text style={{ color: C.paper, fontFamily: F.semibold }}>Book a lesson</Text>
+            <View {...glassAttr('ink')} style={{ backgroundColor: C.glassInk, boxShadow: shadow.glassInk, borderRadius: R.pill, paddingVertical: 14, alignItems: 'center', overflow: 'hidden' }}>
+              <Text style={{ color: C.onInk, fontFamily: F.semibold }}>Book a lesson</Text>
             </View>
           </Card>
         </View>
@@ -68,15 +77,15 @@ export default function Landing() {
 
       <View style={{ marginTop: gap, gap: 24 }}>
         <Eyebrow tone="brass">How it works</Eyebrow>
-        <H2 style={{ fontSize: wide ? 40 : 30, lineHeight: wide ? 44 : 34, maxWidth: 640 }}>Three minutes to set up. Then it runs itself.</H2>
+        <H2 style={{ fontSize: wide ? 40 : 30, lineHeight: wide ? 44 : 34, maxWidth: 640 }}>Set up in minutes. Then it runs itself.</H2>
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16 }}>
           {[
-            ['01', 'Set your week', 'Add the hours you teach and where: studio, community hall or a client’s home.'],
-            ['02', 'Price your lessons', 'Private, couple, wedding first dance or group class. Add lesson packs.'],
-            ['03', 'Share one link', 'Bio, website, WhatsApp. Students book, and you always know who has paid.'],
+            ['week', 'Set your week', 'Add the hours you teach and where: studio, community hall or a client’s home.'],
+            ['price', 'Price your lessons', 'Private, couple, wedding first dance or group class. Add lesson packs.'],
+            ['share', 'Share one link', 'Bio, website, WhatsApp. Students book, and you always know who has paid.'],
           ].map(([n, t, d], i) => (
             <Card key={n} style={{ flex: wide ? 1 : undefined }} delay={i * 90}>
-              <Text style={{ fontFamily: F.display, fontSize: 34, color: C.accent }}>{n}</Text>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: [C.accent, C.brass, C.green][i] }} />
               <H3>{t}</H3>
               <Body>{d}</Body>
             </Card>
@@ -116,20 +125,20 @@ export default function Landing() {
           {(['solo', 'pro'] as const).map((tier, i) => {
             const p = PLANS[tier];
             return (
-              <Card key={tier} delay={i * 80} style={{ flex: wide ? 1 : undefined }} inner={tier === 'pro' ? { backgroundColor: C.ink } : undefined}>
+              <Card key={tier} delay={i * 80} style={{ flex: wide ? 1 : undefined }} tone={tier === 'pro' ? 'ink' : 'light'}>
                 <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                  <H2 style={tier === 'pro' ? { color: C.paper } : undefined}>{p.name}</H2>
-                  <Text style={{ fontFamily: F.display, fontSize: 32, color: tier === 'pro' ? C.paper : C.ink }}>
+                  <H2 style={tier === 'pro' ? { color: C.onInk } : undefined}>{p.name}</H2>
+                  <Text style={{ fontFamily: F.bold, fontSize: 32, letterSpacing: -1, color: tier === 'pro' ? C.onInk : C.ink }}>
                     {money(p.monthly)}
-                    <Text style={{ fontFamily: F.body, fontSize: 14, color: tier === 'pro' ? C.faint : C.muted }}> a month</Text>
+                    <Text style={{ fontFamily: F.body, fontSize: 14, color: tier === 'pro' ? 'rgba(255,255,255,0.6)' : C.muted }}> a month</Text>
                   </Text>
                 </Row>
-                <Small style={tier === 'pro' ? { color: C.faint } : undefined}>{p.pitch} Or {money(p.yearly)} a year.</Small>
+                <Small style={tier === 'pro' ? { color: 'rgba(255,255,255,0.66)' } : undefined}>{p.pitch} Or {money(p.yearly)} a year.</Small>
                 <View style={{ gap: 8 }}>
                   {p.features.map((f) => (
                     <Row key={f} gap={10} style={{ alignItems: 'flex-start' }}>
-                      <Text style={{ color: tier === 'pro' ? C.paper : C.accent, fontSize: 14, marginTop: 2 }}>✓</Text>
-                      <Body style={{ flex: 1, fontSize: 14, lineHeight: 21, color: tier === 'pro' ? '#EADFD6' : C.inkSoft }}>{f}</Body>
+                      <Text style={{ color: tier === 'pro' ? '#FF9FB0' : C.accent, fontSize: 14, marginTop: 2 }}>✓</Text>
+                      <Body style={{ flex: 1, fontSize: 14, lineHeight: 21, color: tier === 'pro' ? 'rgba(255,255,255,0.86)' : C.inkSoft }}>{f}</Body>
                     </Row>
                   ))}
                 </View>

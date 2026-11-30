@@ -12,13 +12,13 @@ const valid = (t: string) => /^\d{1,2}:\d{2}$/.test(t) && toMins(t) >= 0 && toMi
 
 function TimeBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <View style={{ backgroundColor: C.shell, borderRadius: R.sm, padding: 3 }}>
+    <View style={{ backgroundColor: C.paper, borderRadius: R.sm, borderWidth: 1, borderColor: C.glassEdge, boxShadow: 'inset 0px 1px 2px rgba(48,18,52,0.06)' }}>
       <TextInput
         value={value}
         onChangeText={onChange}
         placeholder="09:00"
         placeholderTextColor={C.faint}
-        style={{ width: 74, textAlign: 'center', backgroundColor: valid(value) ? C.paper : C.accentSoft, borderRadius: R.sm - 3, paddingVertical: 9, fontFamily: F.semibold, fontSize: 15, color: C.ink, outlineStyle: 'none' as any }}
+        style={{ width: 74, textAlign: 'center', backgroundColor: valid(value) ? 'transparent' : C.accentSoft, borderRadius: R.sm, paddingVertical: 9, fontFamily: F.semibold, fontSize: 15, color: C.ink, outlineStyle: 'none' as any }}
       />
     </View>
   );

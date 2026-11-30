@@ -93,7 +93,7 @@ export default function Settings() {
           {METHODS.map((m) => (
             <Pressable key={m.m} onPress={() => toggleMethod(m.m)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
               <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: methods.includes(m.m) ? C.ink : C.faint, backgroundColor: methods.includes(m.m) ? C.ink : C.paper, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-                {methods.includes(m.m) ? <Text style={{ color: C.paper, fontSize: 13 }}>✓</Text> : null}
+                {methods.includes(m.m) ? <Text style={{ color: C.onInk, fontSize: 13 }}>✓</Text> : null}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 15 }}>{METHOD_LABEL[m.m]}</Text>
@@ -109,7 +109,7 @@ export default function Settings() {
                 <Chip label="A deposit" active={cardTakes === 'deposit'} onPress={() => { setCardTakes('deposit'); setSaved(false); }} />
               </Row>
               {cardTakes === 'deposit' ? <Field label="Deposit (%)" value={f.deposit} onChangeText={on('deposit')} keyboardType="number-pad" hint="The rest is paid at the lesson." /> : null}
-              <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 14, gap: 4 }}>
+              <View style={{ backgroundColor: C.bg, borderRadius: 16, padding: 14, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }}>
                 <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 14 }}>Card payouts: Stripe (test mode)</Text>
                 <Small>In the full app you connect your bank through Stripe. Stripe’s own card fee comes off each payment; Ovila adds nothing on top.</Small>
               </View>
@@ -179,10 +179,10 @@ export default function Settings() {
             const p = PLANS[tier];
             const current = t.plan.tier === tier;
             return (
-              <View key={tier} style={{ backgroundColor: current ? C.accentSoft : C.bg, borderRadius: 14, padding: 14, gap: 6 }}>
+              <View key={tier} style={{ backgroundColor: current ? C.accentSoft : C.bg, borderRadius: 16, padding: 14, gap: 6, borderWidth: 1, borderColor: current ? 'rgba(194,31,60,0.25)' : 'rgba(255,255,255,0.7)' }}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 15 }}>{p.name}</Text>
-                  <Text style={{ fontFamily: F.display, color: C.ink, fontSize: 18 }}>{money(p.monthly)}<Text style={{ fontFamily: F.body, fontSize: 13, color: C.muted }}> a month</Text></Text>
+                  <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, color: C.ink, fontSize: 18 }}>{money(p.monthly)}<Text style={{ fontFamily: F.body, fontSize: 13, color: C.muted }}> a month</Text></Text>
                 </Row>
                 <Small>{p.pitch} Or {money(p.yearly)} a year.</Small>
                 {current ? <Small style={{ color: C.accent, fontFamily: F.semibold }}>Your plan</Small> : <Button small variant="ghost" label={`Switch to ${p.name}`} onPress={() => pickPlan(tier)} />}

@@ -79,7 +79,7 @@ export default function Diary() {
       <Card key={b.id} delay={delay} inner={{ padding: 16, gap: 10 }}>
         <Row style={{ alignItems: 'flex-start' }} gap={14}>
           <View style={{ width: 64 }}>
-            <Text style={{ fontFamily: F.display, fontSize: past ? 17 : 22, color: C.ink }}>{past ? dayLabel(s).split(' ').slice(1).join(' ') : time(s)}</Text>
+            <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: past ? 17 : 22, color: C.ink }}>{past ? dayLabel(s).split(' ').slice(1).join(' ') : time(s)}</Text>
             <Small>{past ? time(s) : `${l?.durationMins ?? ''} min`}</Small>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
@@ -90,8 +90,8 @@ export default function Diary() {
             </Small>
           </View>
           <View style={{ alignItems: 'flex-end', gap: 4 }}>
-            <Text style={{ fontFamily: F.display, fontSize: 17, color: C.ink }}>{money(b.total)}</Text>
-            <Chip label={ps.label} style={{ paddingVertical: 4, paddingHorizontal: 10, backgroundColor: ps.done ? C.greenSoft : C.brassSoft, borderColor: 'transparent' }} />
+            <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: 17, color: C.ink }}>{money(b.total)}</Text>
+            <Chip label={ps.label} style={{ paddingVertical: 4, paddingHorizontal: 10, backgroundColor: ps.done ? C.greenSoft : C.brassSoft, borderColor: 'transparent', boxShadow: 'none' }} />
           </View>
         </Row>
         {confirmId === b.id ? (
@@ -120,7 +120,7 @@ export default function Diary() {
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16 }}>
         <Card style={{ flex: wide ? 1.3 : undefined }}>
           <Small>Your booking link</Small>
-          <View style={{ backgroundColor: C.bg, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12 }}>
+          <View style={{ backgroundColor: C.bg, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }}>
             <Text selectable style={{ fontFamily: F.semibold, fontSize: 15, color: C.ink }}>
               {url.replace(/^https?:\/\//, '')}
             </Text>
@@ -132,8 +132,8 @@ export default function Diary() {
           {showEmbed ? (
             <View style={{ gap: 8 }}>
               <Small>Paste this into your website builder (Wix, Squarespace or WordPress) as an HTML or embed block.</Small>
-              <View style={{ backgroundColor: C.ink, borderRadius: R.md, padding: 14 }}>
-                <Text selectable style={{ fontFamily: 'monospace', fontSize: 12, lineHeight: 18, color: '#EADFD6' }}>
+              <View style={{ backgroundColor: C.glassInk, borderRadius: R.md, padding: 14, boxShadow: 'inset 0px 1px 0px rgba(255,255,255,0.18)' }}>
+                <Text selectable style={{ fontFamily: 'monospace', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.86)' }}>
                   {embedCode(state.teacher.slug)}
                 </Text>
               </View>
@@ -183,7 +183,7 @@ export default function Diary() {
         ) : (
           groups.map((g, gi) => (
             <View key={g.day.toISOString()} style={{ gap: 10 }}>
-              <Text style={{ fontFamily: F.semibold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase', color: C.muted, marginTop: 8 }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 18, letterSpacing: -0.4, color: C.ink, marginTop: 10, paddingLeft: 4 }}>
                 {sameDay(g.day, now) ? 'Today' : longDay(g.day)}
               </Text>
               {g.items.map((b, i) => bookingCard(b, Math.min(gi * 60 + i * 40, 400)))}

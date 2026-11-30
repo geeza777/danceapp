@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { Avatar, Body, Button, Card, Chip, Display, Eyebrow, Field, H2, H3, Label, Row, Screen, Small } from '@/components/ui';
+import { Avatar, Body, Button, Card, Chip, Display, Field, glassAttr, H2, H3, Label, Row, Screen, Small } from '@/components/ui';
 import { dayLabel, duration, longDay, money, sameDay, time, uid } from '@/lib/format';
 import { amountDueNow, METHOD_LABEL, openDays, Slot, slotsForDay } from '@/lib/slots';
 import { useStore } from '@/lib/store';
-import { BRAND, C, F, R } from '@/lib/theme';
+import { BRAND, C, F, R, shadow } from '@/lib/theme';
 import { Booking, LessonType, PayMethod } from '@/lib/types';
 
 type Step = 'lesson' | 'time' | 'details' | 'pay' | 'done';
@@ -117,12 +117,12 @@ export default function BookingPage() {
 
   // ---------- summary pill shown from step 2 ----------
   const summary = lesson ? (
-    <View style={{ backgroundColor: C.bg, borderRadius: R.md, padding: 14, gap: 4 }}>
+    <View style={{ backgroundColor: C.bg, borderRadius: R.md, padding: 14, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 14, flex: 1 }}>
           {lesson.name}{usePack && lesson.pack ? ` · pack of ${lesson.pack.count}` : ''}
         </Text>
-        <Text style={{ fontFamily: F.display, color: C.ink, fontSize: 17 }}>{money(total)}</Text>
+        <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, color: C.ink, fontSize: 17 }}>{money(total)}</Text>
       </Row>
       <Small>
         {duration(lesson.durationMins)}{venue ? ` · ${venue.name}` : ''}
@@ -154,7 +154,7 @@ export default function BookingPage() {
                   {l.kind === 'group' && l.schedule ? ` · every ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][l.schedule.weekday]} at ${l.schedule.time}` : ''}
                 </Small>
               </View>
-              <Text style={{ fontFamily: F.display, fontSize: 22, color: C.ink }}>{money(l.price)}</Text>
+              <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: 22, color: C.ink }}>{money(l.price)}</Text>
             </Row>
             {l.description ? <Body style={{ fontSize: 14, lineHeight: 21 }}>{l.description}</Body> : null}
             <Row gap={8} style={{ flexWrap: 'wrap' }}>
@@ -188,10 +188,10 @@ export default function BookingPage() {
                   <Pressable
                     key={d.toISOString()}
                     onPress={() => { setDay(d); setSlot(null); }}
-                    style={({ pressed }) => ({ width: 66, paddingVertical: 12, borderRadius: R.lg, alignItems: 'center', gap: 2, backgroundColor: on ? C.ink : C.paper, borderWidth: 1, borderColor: on ? C.ink : C.line, transform: [{ scale: pressed ? 0.96 : 1 }] })}
+                    style={({ pressed }) => ({ width: 66, paddingVertical: 12, borderRadius: R.lg, alignItems: 'center', gap: 2, backgroundColor: on ? C.glassInk : C.glass, borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.2)' : C.glassEdge, boxShadow: on ? shadow.glassInk : shadow.glass, transform: [{ scale: pressed ? 0.96 : 1 }] })}
                   >
                     <Text style={{ fontFamily: F.medium, fontSize: 12, color: on ? C.faint : C.muted }}>{w}</Text>
-                    <Text style={{ fontFamily: F.display, fontSize: 22, color: on ? C.paper : C.ink }}>{n}</Text>
+                    <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: 22, color: on ? C.onInk : C.ink }}>{n}</Text>
                     <Text style={{ fontFamily: F.medium, fontSize: 12, color: on ? C.faint : C.muted }}>{m}</Text>
                   </Pressable>
                 );
@@ -238,7 +238,7 @@ export default function BookingPage() {
         ) : null}
         <Pressable onPress={() => setAgree((a) => !a)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
           <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: agree ? C.ink : C.faint, backgroundColor: agree ? C.ink : C.paper, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-            {agree ? <Text style={{ color: C.paper, fontSize: 13 }}>✓</Text> : null}
+            {agree ? <Text style={{ color: C.onInk, fontSize: 13 }}>✓</Text> : null}
           </View>
           <Small style={{ flex: 1 }}>I accept the cancellation policy. {policy}</Small>
         </Pressable>
@@ -268,7 +268,7 @@ export default function BookingPage() {
         <View style={{ gap: 4 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Small>{dueNow < total ? `Deposit (${t.depositPercent}%)` : 'Total'}</Small>
-            <Text style={{ fontFamily: F.display, fontSize: 20, color: C.ink }}>{money(dueNow)}</Text>
+            <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: 20, color: C.ink }}>{money(dueNow)}</Text>
           </Row>
           {dueNow < total ? <Small>{money(total - dueNow)} is paid to {first} at the lesson.</Small> : null}
         </View>
@@ -311,11 +311,14 @@ export default function BookingPage() {
   return (
     <Screen max={isEmbed ? 640 : 1040}>
       {!isEmbed ? (
-        <Row style={{ justifyContent: 'space-between', marginBottom: wide ? 48 : 28 }}>
+        <Row
+          {...glassAttr('base')}
+          style={{ justifyContent: 'space-between', marginBottom: wide ? 48 : 28, backgroundColor: C.glass, borderRadius: R.pill, borderWidth: 1, borderColor: C.glassEdge, boxShadow: shadow.glass, paddingVertical: 10, paddingHorizontal: 18, overflow: 'hidden' }}
+        >
           <Pressable onPress={() => router.push('/')}>
-            <Text style={{ fontFamily: F.display, fontSize: 20, color: C.ink }}>{BRAND.name}</Text>
+            <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: 20, color: C.ink }}>{BRAND.name}</Text>
           </Pressable>
-          <Eyebrow tone="ink">Booking page preview</Eyebrow>
+          <Small>Booking page preview</Small>
         </Row>
       ) : null}
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 28, alignItems: 'flex-start' }}>

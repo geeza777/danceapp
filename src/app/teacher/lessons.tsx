@@ -155,7 +155,7 @@ export default function Lessons() {
                     {!l.active ? ' · hidden' : ''}
                   </Small>
                 </View>
-                <Text style={{ fontFamily: F.display, fontSize: 22, color: C.ink }}>{money(l.price)}</Text>
+                <Text style={{ fontFamily: F.bold, letterSpacing: -0.5, fontSize: 22, color: C.ink }}>{money(l.price)}</Text>
               </Row>
               {l.pack ? <Small style={{ color: C.accent }}>Pack: {l.pack.count} for {money(l.pack.price)}</Small> : null}
               <Button small variant="ghost" label="Edit" onPress={() => setEditing(l)} />
