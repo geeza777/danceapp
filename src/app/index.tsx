@@ -3,6 +3,7 @@ import { Text, useWindowDimensions, View } from 'react-native';
 
 import { Avatar, Body, Button, Card, Display, Eyebrow, H2, H3, Row, Screen, Small } from '@/components/ui';
 import { duration, money } from '@/lib/format';
+import { PLANS, TRIAL_DAYS } from '@/lib/plans';
 import { useStore } from '@/lib/store';
 import { BRAND, C, F, R } from '@/lib/theme';
 
@@ -28,8 +29,8 @@ export default function Landing() {
             <Text style={{ fontFamily: F.displayItalic, color: C.accent }}>One link.</Text>
           </Display>
           <Body style={{ fontSize: 17, lineHeight: 27, maxWidth: 480 }}>
-            Set your hours, lessons and prices once. Put one link in your Instagram bio. Students pick a time, pay up front, and it lands in
-            your diary. No more WhatsApp back-and-forth or chasing bank transfers.
+            Set your hours, lessons and prices once. Put one link in your Instagram bio. Students pick a time, choose cash, transfer or card, and it lands in
+            your diary. No more WhatsApp back-and-forth, and no losing track of who has paid.
           </Body>
           <Row style={{ flexWrap: 'wrap' }}>
             <Button label="Try the teacher app" arrow onPress={() => router.push('/teacher')} />
@@ -72,7 +73,7 @@ export default function Landing() {
           {[
             ['01', 'Set your week', 'Add the hours you teach and where: studio, community hall or a client’s home.'],
             ['02', 'Price your lessons', 'Private, couple, wedding first dance or group class. Add lesson packs.'],
-            ['03', 'Share one link', 'Bio, website, WhatsApp. Students book and pay, and the money goes to your bank.'],
+            ['03', 'Share one link', 'Bio, website, WhatsApp. Students book, and you always know who has paid.'],
           ].map(([n, t, d], i) => (
             <Card key={n} style={{ flex: wide ? 1 : undefined }} delay={i * 90}>
               <Text style={{ fontFamily: F.display, fontSize: 34, color: C.accent }}>{n}</Text>
@@ -92,8 +93,8 @@ export default function Landing() {
           </Card>
           <View style={{ flex: wide ? 1 : undefined, gap: 16 }}>
             <Card delay={80}>
-              <H3>Deposits and late-cancel fees</H3>
-              <Small>Take a deposit or full payment up front. Your cancellation policy, enforced politely.</Small>
+              <H3>Cash, transfer or card</H3>
+              <Small>Students pick how they pay. You see who still owes you, and tap once when the cash or transfer arrives.</Small>
             </Card>
             <Card delay={160}>
               <H3>Group classes with caps</H3>
@@ -104,15 +105,41 @@ export default function Landing() {
       </View>
 
       <View style={{ marginTop: gap, alignItems: 'center', gap: 16 }}>
+        <Eyebrow tone="brass">Pricing</Eyebrow>
         <Display size={wide ? 44 : 32} style={{ textAlign: 'center' }}>
-          No monthly fee.
+          One simple subscription.
         </Display>
-        <Body style={{ textAlign: 'center', maxWidth: 520 }}>
-          Pricing idea we’re testing: no monthly fee, just 1% of each online booking on top of the card fee. Student payments go straight to your bank.
+        <Body style={{ textAlign: 'center', maxWidth: 540 }}>
+          Try it free for {TRIAL_DAYS} days, no card needed. No fee on your bookings, so cash lessons cost you nothing extra.
         </Body>
+        <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, width: '100%', maxWidth: 860, marginTop: 8 }}>
+          {(['solo', 'pro'] as const).map((tier, i) => {
+            const p = PLANS[tier];
+            return (
+              <Card key={tier} delay={i * 80} style={{ flex: wide ? 1 : undefined }} inner={tier === 'pro' ? { backgroundColor: C.ink } : undefined}>
+                <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                  <H2 style={tier === 'pro' ? { color: C.paper } : undefined}>{p.name}</H2>
+                  <Text style={{ fontFamily: F.display, fontSize: 32, color: tier === 'pro' ? C.paper : C.ink }}>
+                    {money(p.monthly)}
+                    <Text style={{ fontFamily: F.body, fontSize: 14, color: tier === 'pro' ? C.faint : C.muted }}> a month</Text>
+                  </Text>
+                </Row>
+                <Small style={tier === 'pro' ? { color: C.faint } : undefined}>{p.pitch} Or {money(p.yearly)} a year.</Small>
+                <View style={{ gap: 8 }}>
+                  {p.features.map((f) => (
+                    <Row key={f} gap={10} style={{ alignItems: 'flex-start' }}>
+                      <Text style={{ color: tier === 'pro' ? C.paper : C.accent, fontSize: 14, marginTop: 2 }}>✓</Text>
+                      <Body style={{ flex: 1, fontSize: 14, lineHeight: 21, color: tier === 'pro' ? '#EADFD6' : C.inkSoft }}>{f}</Body>
+                    </Row>
+                  ))}
+                </View>
+              </Card>
+            );
+          })}
+        </View>
         <Button label="Open the teacher app" arrow onPress={() => router.push('/teacher')} style={{ alignSelf: 'center' }} />
         <Small style={{ marginTop: 32, textAlign: 'center' }}>
-          {BRAND.name} is a working name. This is a prototype: payments are simulated and data stays in your browser.
+          {BRAND.name} is a working name. This is a prototype: prices are proposals, payments and billing are simulated, and data stays in your browser.
         </Small>
       </View>
     </Screen>

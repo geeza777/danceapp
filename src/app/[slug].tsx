@@ -4,10 +4,10 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-na
 
 import { Avatar, Body, Button, Card, Chip, Display, Eyebrow, Field, H2, H3, Label, Row, Screen, Small } from '@/components/ui';
 import { dayLabel, duration, longDay, money, sameDay, time, uid } from '@/lib/format';
-import { amountDueNow, openDays, Slot, slotsForDay } from '@/lib/slots';
+import { amountDueNow, METHOD_LABEL, openDays, Slot, slotsForDay } from '@/lib/slots';
 import { useStore } from '@/lib/store';
 import { BRAND, C, F, R } from '@/lib/theme';
-import { Booking, LessonType } from '@/lib/types';
+import { Booking, LessonType, PayMethod } from '@/lib/types';
 
 type Step = 'lesson' | 'time' | 'details' | 'pay' | 'done';
 
@@ -28,6 +28,7 @@ export default function BookingPage() {
   const [card, setCard] = useState({ number: '4242 4242 4242 4242', exp: '12 / 34', cvc: '123' });
   const [paying, setPaying] = useState(false);
   const [agree, setAgree] = useState(false);
+  const [method, setMethod] = useState<PayMethod | null>(t.payMethods.length === 1 ? t.payMethods[0] : null);
   const [booking, setBooking] = useState<Booking | null>(null);
 
   const days = useMemo(() => (lesson ? openDays(state, lesson) : []), [state, lesson]);
@@ -47,10 +48,11 @@ export default function BookingPage() {
 
   const active = state.lessons.filter((l) => l.active);
   const total = lesson ? (usePack && lesson.pack ? lesson.pack.price : lesson.price) : 0;
-  const dueNow = lesson ? amountDueNow(state, lesson, total) : 0;
+  const dueNow = method ? amountDueNow(state, method, total) : 0;
+  const first = t.name.split(' ')[0];
   const venue = t.venues.find((v) => v.id === lesson?.venueId);
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email);
-  const detailsOk = form.name.trim().length > 1 && emailOk && (lesson?.kind !== 'couple' || form.partner.trim().length > 0) && agree;
+  const detailsOk = form.name.trim().length > 1 && emailOk && (lesson?.kind !== 'couple' || form.partner.trim().length > 0) && agree && !!method;
 
   const pickLesson = (l: LessonType, pack = false) => {
     setLesson(l);
@@ -69,7 +71,7 @@ export default function BookingPage() {
         id: uid(), lessonTypeId: lesson.id, start: slot.start.toISOString(), end: slot.end.toISOString(),
         studentName: lesson.kind === 'couple' && form.partner ? `${form.name.trim()} & ${form.partner.trim()}` : form.name.trim(),
         email: form.email.trim(), phone: form.phone.trim(), partnerName: form.partner.trim() || undefined, notes: form.notes.trim() || undefined,
-        status: 'confirmed', payment: dueNow === 0 ? 'unpaid' : dueNow < total ? 'deposit' : 'paid',
+        status: 'confirmed', method: method ?? 'cash', payment: dueNow === 0 ? 'unpaid' : dueNow < total ? 'deposit' : 'paid',
         amountPaid: dueNow, total, createdAt: new Date().toISOString(),
       };
       addBooking(b);
@@ -174,7 +176,7 @@ export default function BookingPage() {
         {days.length === 0 ? (
           <Card>
             <H3>No free times in the next {t.horizonDays} days</H3>
-            <Body>Message {t.name.split(' ')[0]} on Instagram to ask about other times.</Body>
+            <Body>Message {first} on Instagram to ask about other times.</Body>
           </Card>
         ) : (
           <>
@@ -222,6 +224,18 @@ export default function BookingPage() {
         <Field label="Email" value={form.email} onChangeText={(email) => setForm({ ...form, email })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" hint="Your confirmation and reminders go here." />
         <Field label="Phone (optional)" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} keyboardType="phone-pad" />
         <Field label="Anything to know? (optional)" value={form.notes} onChangeText={(notes) => setForm({ ...form, notes })} multiline placeholder={lesson.name.toLowerCase().includes('wedding') ? 'Your song and wedding date' : 'Level, goals, injuries'} />
+        {t.payMethods.length > 1 ? (
+          <View style={{ gap: 8 }}>
+            <Label>How would you like to pay?</Label>
+            <Row gap={8} style={{ flexWrap: 'wrap' }}>
+              {t.payMethods.map((m) => (
+                <Chip key={m} label={m === 'card' && t.cardTakes === 'deposit' ? `Card deposit now (${t.depositPercent}%)` : METHOD_LABEL[m]} active={method === m} onPress={() => setMethod(m)} />
+              ))}
+            </Row>
+            {method === 'transfer' ? <Small>{first} will send you bank details. Your place is held now.</Small> : null}
+            {method === 'cash' ? <Small>Bring {money(total)} in cash to the lesson.</Small> : null}
+          </View>
+        ) : null}
         <Pressable onPress={() => setAgree((a) => !a)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
           <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: agree ? C.ink : C.faint, backgroundColor: agree ? C.ink : C.paper, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
             {agree ? <Text style={{ color: C.paper, fontSize: 13 }}>✓</Text> : null}
@@ -256,7 +270,7 @@ export default function BookingPage() {
             <Small>{dueNow < total ? `Deposit (${t.depositPercent}%)` : 'Total'}</Small>
             <Text style={{ fontFamily: F.display, fontSize: 20, color: C.ink }}>{money(dueNow)}</Text>
           </Row>
-          {dueNow < total ? <Small>{money(total - dueNow)} is paid to {t.name.split(' ')[0]} on the day.</Small> : null}
+          {dueNow < total ? <Small>{money(total - dueNow)} is paid to {first} at the lesson.</Small> : null}
         </View>
         <Button label={paying ? 'Paying…' : `Pay ${money(dueNow)}`} arrow={!paying} disabled={paying || card.number.replace(/\s/g, '').length < 12} onPress={confirm} />
       </View>
@@ -279,11 +293,15 @@ export default function BookingPage() {
           </Small>
         ) : null}
         <Small>
-          Paid {money(booking.amountPaid)}
-          {booking.amountPaid < booking.total ? `, ${money(booking.total - booking.amountPaid)} due on the day` : ''}. {policy}
+          {booking.method === 'cash'
+            ? `Pay ${money(booking.total)} in cash at the lesson.`
+            : booking.method === 'transfer'
+              ? `${first} will send bank details to pay ${money(booking.total)}.`
+              : `Paid ${money(booking.amountPaid)} by card${booking.amountPaid < booking.total ? `, ${money(booking.total - booking.amountPaid)} due at the lesson` : ''}.`}{' '}
+          {policy}
         </Small>
         <Row gap={8} style={{ flexWrap: 'wrap' }}>
-          <Button label="Book another lesson" onPress={() => { setStep('lesson'); setLesson(null); setSlot(null); setBooking(null); setAgree(false); }} />
+          <Button label="Book another lesson" onPress={() => { setStep('lesson'); setLesson(null); setSlot(null); setBooking(null); setAgree(false); setMethod(t.payMethods.length === 1 ? t.payMethods[0] : null); }} />
           {!isEmbed ? <Button variant="ghost" label="See it in the teacher app" onPress={() => router.push('/teacher')} /> : null}
         </Row>
       </Card>

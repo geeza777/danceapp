@@ -1,5 +1,8 @@
 export type LessonKind = 'private' | 'couple' | 'group';
-export type PaymentMode = 'online' | 'deposit' | 'in_person';
+// How a student pays. Cash and bank transfer are settled by the teacher outside the app;
+// card goes through Stripe (simulated in the prototype).
+export type PayMethod = 'cash' | 'transfer' | 'card';
+export type PlanTier = 'solo' | 'pro';
 
 export interface Venue {
   id: string;
@@ -16,8 +19,10 @@ export interface Teacher {
   city: string;
   styles: string[];
   instagram: string;
-  paymentMode: PaymentMode;
+  payMethods: PayMethod[]; // what students can choose from, at least one
+  cardTakes: 'full' | 'deposit'; // for card bookings: whole price or a deposit
   depositPercent: number;
+  plan: { tier: PlanTier; trialEndsAt: string }; // the teacher's Ovila subscription (simulated)
   cancellationHours: number;
   lateCancelFeePercent: number;
   minNoticeHours: number;
@@ -60,8 +65,10 @@ export interface Booking {
   partnerName?: string;
   notes?: string;
   status: 'confirmed' | 'cancelled';
+  method: PayMethod; // how the student said they'd pay
   payment: 'paid' | 'deposit' | 'unpaid';
   amountPaid: number; // pence
+  settledVia?: 'cash' | 'transfer' | 'card'; // set when the teacher marks the rest as received
   total: number; // pence
   createdAt: string;
 }

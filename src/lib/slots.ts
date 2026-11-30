@@ -1,5 +1,5 @@
 import { toMins } from './format';
-import { AppState, LessonType } from './types';
+import { AppState, LessonType, PayMethod } from './types';
 
 export interface Slot {
   start: Date;
@@ -70,9 +70,15 @@ export function slotsForDay(state: AppState, lesson: LessonType, day: Date, now 
   return out.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
-export function amountDueNow(state: AppState, lesson: LessonType, total: number) {
-  const mode = state.teacher.paymentMode;
-  if (mode === 'online') return total;
-  if (mode === 'deposit') return Math.round((total * state.teacher.depositPercent) / 100);
-  return 0;
+/** What the student pays at booking. Cash and transfer bookings pay nothing in the app. */
+export function amountDueNow(state: AppState, method: PayMethod, total: number) {
+  if (method !== 'card') return 0;
+  if (state.teacher.cardTakes === 'deposit') return Math.round((total * state.teacher.depositPercent) / 100);
+  return total;
 }
+
+export const METHOD_LABEL: Record<PayMethod, string> = {
+  cash: 'Cash at the lesson',
+  transfer: 'Bank transfer',
+  card: 'Card now',
+};

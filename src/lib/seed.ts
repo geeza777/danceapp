@@ -16,8 +16,10 @@ export function seedState(): AppState {
       city: 'London',
       styles: ['Latin', 'Ballroom', 'Wedding first dance', 'Salsa'],
       instagram: 'sofia.dances',
-      paymentMode: 'online',
+      payMethods: ['cash', 'transfer', 'card'],
+      cardTakes: 'full',
       depositPercent: 30,
+      plan: { tier: 'solo', trialEndsAt: new Date(Date.now() + 24 * 86400000).toISOString() },
       cancellationHours: 24,
       lateCancelFeePercent: 50,
       minNoticeHours: 12,
@@ -80,13 +82,31 @@ function demoBookings(s: AppState): Booking[] {
       dayOffset += 1;
     }
     const end = new Date(d.getTime() + lesson.durationMins * 60000);
+    // a realistic mix: most London teachers still take cash or transfer
+    const method = (['cash', 'card', 'transfer', 'cash', 'card', 'cash', 'card', 'transfer'] as const)[i];
+    const deposit = method === 'card' && i === 4;
+    const paid = method === 'card' && !deposit;
     out.push({
       id: `demo${i}`, lessonTypeId: lesson.id, start: d.toISOString(), end: end.toISOString(),
       studentName: name, email: 'student@example.com', phone: '', status: 'confirmed',
-      payment: i % 3 === 2 ? 'deposit' : 'paid', total: lesson.price,
-      amountPaid: i % 3 === 2 ? Math.round(lesson.price * 0.3) : lesson.price,
+      method, payment: paid ? 'paid' : deposit ? 'deposit' : 'unpaid', total: lesson.price,
+      amountPaid: paid ? lesson.price : deposit ? Math.round(lesson.price * 0.3) : 0,
       partnerName: name.includes('&') ? name.split('&')[1].trim() : undefined,
       createdAt: new Date(now.getTime() - (i + 1) * 86400000).toISOString(),
+    });
+  });
+  // two lessons already taught and not yet paid for: the money teachers chase
+  ([['Ruth Bennett', 'l1', 2, 'cash'], ['Sam & Leila', 'l2', 4, 'transfer']] as const).forEach(([name, lessonId, ago, method], i) => {
+    const lesson = s.lessons.find((l) => l.id === lessonId)!;
+    const d = new Date(now);
+    d.setDate(now.getDate() - ago);
+    d.setHours(18, 0, 0, 0);
+    out.push({
+      id: `past${i}`, lessonTypeId: lesson.id, start: d.toISOString(), end: new Date(d.getTime() + lesson.durationMins * 60000).toISOString(),
+      studentName: name, email: 'student@example.com', phone: '', status: 'confirmed',
+      method, payment: 'unpaid', total: lesson.price, amountPaid: 0,
+      partnerName: name.includes('&') ? name.split('&')[1].trim() : undefined,
+      createdAt: new Date(d.getTime() - 5 * 86400000).toISOString(),
     });
   });
   return out;

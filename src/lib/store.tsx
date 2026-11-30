@@ -6,7 +6,7 @@ import { AppState, AvailabilityRule, Booking, LessonType, Teacher } from './type
 
 // Prototype data layer: everything lives on the device (localStorage on web).
 // The interface is shaped so a Supabase-backed version can replace it later.
-const KEY = 'ovila-prototype-v1';
+const KEY = 'ovila-prototype-v2';
 
 interface Store {
   ready: boolean;
@@ -17,6 +17,7 @@ interface Store {
   setAvailability: (rules: AvailabilityRule[]) => void;
   addBooking: (b: Booking) => void;
   cancelBooking: (id: string) => void;
+  markPaid: (id: string, via: 'cash' | 'transfer') => void;
   reset: () => void;
 }
 
@@ -29,7 +30,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        if (raw) setState(JSON.parse(raw));
+        if (raw) {
+          const saved = JSON.parse(raw) as AppState;
+          if (saved?.teacher?.payMethods) setState(saved);
+        }
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -55,11 +59,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (id: string) => setState((s) => ({ ...s, bookings: s.bookings.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b)) })),
     [],
   );
+  const markPaid = useCallback(
+    (id: string, via: 'cash' | 'transfer') =>
+      setState((s) => ({
+        ...s,
+        bookings: s.bookings.map((b) => (b.id === id ? { ...b, payment: 'paid', amountPaid: b.total, settledVia: via } : b)),
+      })),
+    [],
+  );
   const reset = useCallback(() => setState(seedState()), []);
 
   const value = useMemo(
-    () => ({ ready, state, updateTeacher, saveLesson, deleteLesson, setAvailability, addBooking, cancelBooking, reset }),
-    [ready, state, updateTeacher, saveLesson, deleteLesson, setAvailability, addBooking, cancelBooking, reset],
+    () => ({ ready, state, updateTeacher, saveLesson, deleteLesson, setAvailability, addBooking, cancelBooking, markPaid, reset }),
+    [ready, state, updateTeacher, saveLesson, deleteLesson, setAvailability, addBooking, cancelBooking, markPaid, reset],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

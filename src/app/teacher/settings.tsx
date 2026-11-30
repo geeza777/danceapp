@@ -3,15 +3,17 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Body, Button, Card, Chip, Display, Field, H2, Label, Row, Screen, Small } from '@/components/ui';
-import { uid } from '@/lib/format';
+import { money, uid } from '@/lib/format';
+import { daysLeft, PLANS } from '@/lib/plans';
+import { METHOD_LABEL } from '@/lib/slots';
 import { useStore } from '@/lib/store';
 import { C, F } from '@/lib/theme';
-import { PaymentMode, Teacher, Venue } from '@/lib/types';
+import { PayMethod, PlanTier, Teacher, Venue } from '@/lib/types';
 
-const MODES: { m: PaymentMode; label: string; note: string }[] = [
-  { m: 'online', label: 'Full payment', note: 'Students pay the whole price when they book.' },
-  { m: 'deposit', label: 'Deposit', note: 'Students pay part now and the rest on the day.' },
-  { m: 'in_person', label: 'Pay on the day', note: 'No card needed to book. Cash or transfer at the lesson.' },
+const METHODS: { m: PayMethod; note: string }[] = [
+  { m: 'cash', note: 'Student books now and pays you at the lesson.' },
+  { m: 'transfer', note: 'Student books now; you send your bank details and mark it paid when it lands.' },
+  { m: 'card', note: 'Student pays by card through Stripe when booking.' },
 ];
 
 const num = (s: string, min = 0, max = 1000) => Math.min(max, Math.max(min, parseInt(s, 10) || 0));
@@ -19,13 +21,23 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').repl
 
 export default function Settings() {
   const { state, updateTeacher, reset } = useStore();
+  const [planMsg, setPlanMsg] = useState('');
+  const pickPlan = (tier: PlanTier) => {
+    updateTeacher({ plan: { ...state.teacher.plan, tier } });
+    setPlanMsg(`Switched to ${PLANS[tier].name}. Billing is simulated here.`);
+  };
   const t = state.teacher;
   const [f, setF] = useState({
     name: t.name, slug: t.slug, headline: t.headline, bio: t.bio, instagram: t.instagram, styles: t.styles.join(', '),
     deposit: String(t.depositPercent), cancelH: String(t.cancellationHours), lateFee: String(t.lateCancelFeePercent),
     notice: String(t.minNoticeHours), buffer: String(t.bufferMins), horizon: String(t.horizonDays),
   });
-  const [mode, setMode] = useState<PaymentMode>(t.paymentMode);
+  const [methods, setMethods] = useState<PayMethod[]>(t.payMethods);
+  const [cardTakes, setCardTakes] = useState<Teacher['cardTakes']>(t.cardTakes);
+  const toggleMethod = (m: PayMethod) => {
+    setSaved(false);
+    setMethods((ms) => (ms.includes(m) ? (ms.length > 1 ? ms.filter((x) => x !== m) : ms) : [...ms, m]));
+  };
   const [venues, setVenues] = useState<Venue[]>(t.venues);
   const [saved, setSaved] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -42,7 +54,8 @@ export default function Settings() {
       bio: f.bio.trim(),
       instagram: f.instagram.replace(/^@/, '').trim(),
       styles: f.styles.split(',').map((s) => s.trim()).filter(Boolean),
-      paymentMode: mode,
+      payMethods: (['cash', 'transfer', 'card'] as PayMethod[]).filter((m) => methods.includes(m)),
+      cardTakes,
       depositPercent: num(f.deposit, 5, 90),
       cancellationHours: num(f.cancelH, 0, 168),
       lateCancelFeePercent: num(f.lateFee, 0, 100),
@@ -75,18 +88,33 @@ export default function Settings() {
         </Card>
 
         <Card inner={{ gap: 14 }} delay={60}>
-          <H2>Payments</H2>
-          <Row gap={8} style={{ flexWrap: 'wrap' }}>
-            {MODES.map((m) => (
-              <Chip key={m.m} label={m.label} active={mode === m.m} onPress={() => { setMode(m.m); setSaved(false); }} />
-            ))}
-          </Row>
-          <Small>{MODES.find((m) => m.m === mode)?.note}</Small>
-          {mode === 'deposit' ? <Field label="Deposit (%)" value={f.deposit} onChangeText={on('deposit')} keyboardType="number-pad" /> : null}
-          <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 14, gap: 4 }}>
-            <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 14 }}>Payouts: Stripe (test mode)</Text>
-            <Small>In the full app you connect your bank through Stripe in about five minutes. Money arrives two working days after each lesson is paid.</Small>
-          </View>
+          <H2>How students can pay</H2>
+          <Small>Pick any. Students choose one when they book. At least one stays on.</Small>
+          {METHODS.map((m) => (
+            <Pressable key={m.m} onPress={() => toggleMethod(m.m)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+              <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: methods.includes(m.m) ? C.ink : C.faint, backgroundColor: methods.includes(m.m) ? C.ink : C.paper, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                {methods.includes(m.m) ? <Text style={{ color: C.paper, fontSize: 13 }}>✓</Text> : null}
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 15 }}>{METHOD_LABEL[m.m]}</Text>
+                <Small>{m.note}</Small>
+              </View>
+            </Pressable>
+          ))}
+          {methods.includes('card') ? (
+            <View style={{ gap: 10 }}>
+              <Label>Card bookings take</Label>
+              <Row gap={8} style={{ flexWrap: 'wrap' }}>
+                <Chip label="The full price" active={cardTakes === 'full'} onPress={() => { setCardTakes('full'); setSaved(false); }} />
+                <Chip label="A deposit" active={cardTakes === 'deposit'} onPress={() => { setCardTakes('deposit'); setSaved(false); }} />
+              </Row>
+              {cardTakes === 'deposit' ? <Field label="Deposit (%)" value={f.deposit} onChangeText={on('deposit')} keyboardType="number-pad" hint="The rest is paid at the lesson." /> : null}
+              <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 14, gap: 4 }}>
+                <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 14 }}>Card payouts: Stripe (test mode)</Text>
+                <Small>In the full app you connect your bank through Stripe. Stripe’s own card fee comes off each payment; Ovila adds nothing on top.</Small>
+              </View>
+            </View>
+          ) : null}
         </Card>
 
         <Card inner={{ gap: 14 }} delay={120}>
@@ -141,6 +169,28 @@ export default function Settings() {
           <Button label={saved ? 'Saved' : 'Save settings'} arrow={!saved} onPress={save} />
           {saved ? <Small>Your booking page is updated.</Small> : null}
         </Row>
+
+        <Card inner={{ gap: 14 }} delay={300}>
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <H2>Your plan</H2>
+            <Small>Free trial · {daysLeft(t.plan.trialEndsAt)} days left</Small>
+          </Row>
+          {(Object.keys(PLANS) as PlanTier[]).map((tier) => {
+            const p = PLANS[tier];
+            const current = t.plan.tier === tier;
+            return (
+              <View key={tier} style={{ backgroundColor: current ? C.accentSoft : C.bg, borderRadius: 14, padding: 14, gap: 6 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Text style={{ fontFamily: F.semibold, color: C.ink, fontSize: 15 }}>{p.name}</Text>
+                  <Text style={{ fontFamily: F.display, color: C.ink, fontSize: 18 }}>{money(p.monthly)}<Text style={{ fontFamily: F.body, fontSize: 13, color: C.muted }}> a month</Text></Text>
+                </Row>
+                <Small>{p.pitch} Or {money(p.yearly)} a year.</Small>
+                {current ? <Small style={{ color: C.accent, fontFamily: F.semibold }}>Your plan</Small> : <Button small variant="ghost" label={`Switch to ${p.name}`} onPress={() => pickPlan(tier)} />}
+              </View>
+            );
+          })}
+          <Small>{planMsg || 'No card needed for the trial. Billing is simulated in this prototype.'}</Small>
+        </Card>
 
         <View style={{ marginTop: 32, gap: 8 }}>
           <Label>Prototype</Label>
